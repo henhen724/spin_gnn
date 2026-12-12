@@ -29,6 +29,7 @@ are in `scripts/_stageop_dry_check.py`, which the job runs first.
 """
 
 import csv
+import glob
 import hashlib
 import os
 import sys
@@ -249,6 +250,26 @@ def measure_op(model, vocab, instances, device, max_len, batch=32, pad_extra=0):
     return acc, n_skipped, len(prepared)
 
 
+def inst_path(inst_dir, rho):
+    """The pickle `instance_cache` just read, found by globbing rather than by
+    re-deriving its name.
+
+    D4 hashes the file on disk, so it has to name the same file the loader
+    opened. The first attempt re-typed the format string and got two details
+    wrong (1e5 instead of 1e4 for the density, a hard-coded seed suffix
+    instead of SEED_START % 1000000), which is how job 55634558 died on its
+    first bin. Matching on the density alone and asserting a unique hit cannot
+    drift from stagepos_score.py the way a second copy of the expression can.
+    """
+    pat = os.path.join(inst_dir, "inst_rho%05d_n%d_s*.pkl"
+                       % (round(rho * 10000), N_PER_BIN))
+    hits = sorted(glob.glob(pat))
+    if len(hits) != 1:
+        raise SystemExit("D4: %d files match %s (expected exactly 1)"
+                         % (len(hits), pat))
+    return hits[0]
+
+
 def main():
     out_dir = os.environ.get("LOGIC_OUT") or ""
     inst_dir = os.environ.get("LOGIC_INST") or ""
@@ -286,9 +307,7 @@ def main():
         for rho in RHO_GRID:
             t0 = time.time()
             inst = instance_cache(inst_dir, sudoku_cfg, rho, N_PER_BIN, SEED_START)
-            ipath = os.path.join(inst_dir, "inst_rho%05d_n%d_s%d.pkl"
-                                 % (round(rho * 1e5), N_PER_BIN, 0))
-            with open(ipath, "rb") as fh:                      # D4
+            with open(inst_path(inst_dir, rho), "rb") as fh:   # D4
                 md5 = hashlib.md5(fh.read()).hexdigest()
             acc, n_skip, n_used = measure_op(model, vocab, inst, device,
                                              max_len, batch)
