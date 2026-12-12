@@ -1,0 +1,231 @@
+stage OP fit -- OP_traj_r69-r70-r71.csv
+runs r69,r70,r71  (seeds 0,1,2)
+
+================ DIAGNOSTICS ================
+D1  max |z_16 - model(x)| over every scored batch = 0.000e+00  (bar 1e-05)  PASS
+D2  n_trainable_params == 613818 on all 3 runs: PASS
+    n_blocks == 1 and len(encoder.layers) == 1 were read from the
+    loaded module by the pre-scorer and printed in the job log;
+    they are not columns in this CSV.
+D3  tiedness is demonstrated by n_blocks == 1 with exactly one
+    encoder layer, so `encoder.layers[t %% 1]` IS the same object at
+    all 16 iterations and id()/data_ptr() cannot differ. The job log
+    prints the in_proj_weight pointer per run; two runs sharing a
+    pointer there is the allocator reusing freed memory after
+    `del model`, not a tie between runs, and nothing is read from it.
+D4a bins per run [14] (want [14]); n_instances [400] (want [400]); n_skipped [0]  PASS
+D4b md5 identical across the three runs at every density: PASS
+D4c NOT VERIFIABLE AS REGISTERED. D4 asked the 14 md5s to match
+    'what stage SIB read', but no earlier stage recorded an md5 --
+    `grep -rl inst_md5 scripts/ runs/` hits only stage OP. The bar
+    is not moved: what CAN be established is printed instead (the
+    files' mtime is 2026-11-17, before stage SIB ran on 2026-11-24,
+    and the same `instance_cache` call built both reads).
+      rho=0.95  385eda3df97490818b1e5c14b5fdf56f
+      rho=0.90  c4302a01ac9bcf1dd77742cca1fa89a6
+      rho=0.85  975d2414aff5e2e76ceaf05ece66ae40
+      rho=0.80  b6f09d8662855ab7215e54e8fa68de2f
+      rho=0.75  3b215bfe3deafa5007b6e9219648aae6
+      rho=0.70  a9ee161885a890247b3ef84b7815515f
+      rho=0.65  31410c5b5bb67008eda0f6d35d256a07
+      rho=0.60  a28f8013f032bb046397a074d72604cf
+      rho=0.55  69edb9690d0584b4169c31f1ed9c0d35
+      rho=0.50  11f019941f2e3d402a83022bd93ec68e
+      rho=0.45  0f27f66679f2641b8e770250b3628d95
+      rho=0.40  e5f7f8efd655e857b8d1b944a5b4c9aa
+      rho=0.35  e9dadaa59b6da2e71118874b5e8099a4
+      rho=0.33  752f49ff4a5d1cc9e2d1f9b4b5247475
+D5  0 config keys differ outside {seed, baseline_accuracy,
+    solve_metrics} -- pre-scorer, printed in the job log.
+D6  D6a 0 integer counts moved under +37 padding; D6b worst
+    relative change on the float arms 0.000e+00 (bar 1e-6) --
+    pre-scorer, printed in the job log.
+
+================ THE TRAJECTORY, POOLED OVER THE 14 DENSITIES ================
+delta_t = ||h_{t+1}-h_t|| / ||h_t||   (exact pooled ratio of sums)
+  t     r69 s0        r70 s1        r71 s2     
+   0    0.41448       0.27571       0.20120    
+   1    0.17274       0.18640       0.18043    
+   2    0.15669       0.15584       0.16956    
+   3    0.13317       0.13540       0.16444    
+   4    0.12502       0.13064       0.15517    
+   5    0.11514       0.12450       0.14677    
+   6    0.11308       0.11974       0.13803    
+   7    0.11563       0.11635       0.13143    
+   8    0.12398       0.11818       0.12303    
+   9    0.13453       0.12902       0.11902    
+  10    0.14591       0.14884       0.12569    
+  11    0.16093       0.17496       0.14147    
+  12    0.18341       0.22525       0.16360    
+  13    0.21431       0.29651       0.23713    
+  14    0.49250       0.35101       0.40799    
+  15    0.57452       0.30757       0.29124    
+
+cos(h_{t+1}-h_t, h_t-h_{t-1})   (exact pooled)
+  t     r69 s0        r70 s1        r71 s2     
+   1    0.34388       0.53036       0.53072    
+   2    0.75180       0.75137       0.70736    
+   3    0.71813       0.71363       0.91048    
+   4    0.85061       0.74899       0.92204    
+   5    0.86215       0.79785       0.90635    
+   6    0.89372       0.88348       0.91009    
+   7    0.90510       0.90509       0.92685    
+   8    0.91939       0.90242       0.92962    
+   9    0.92287       0.87014       0.90508    
+  10    0.90645       0.84903       0.87808    
+  11    0.87376       0.85334       0.86858    
+  12    0.86347       0.84789       0.86576    
+  13    0.86957       0.89312       0.80559    
+  14    0.66473       0.93703       0.83535    
+  15    0.73035       0.96786       0.83607    
+
+effective rank out of 320 -- mean over the 14 bins [min, max]
+  t     r69 s0                   r70 s1                   r71 s2                
+   0     46.01 [44.92, 47.23]    42.41 [41.61, 43.01]    40.29 [36.82, 43.94]
+   1     29.07 [27.89, 31.18]    29.32 [27.72, 30.60]    32.41 [29.05, 35.85]
+   2     28.87 [27.89, 30.64]    22.77 [21.40, 24.15]    25.66 [20.84, 30.09]
+   3     28.19 [27.47, 29.43]    19.46 [18.42, 20.49]    21.75 [17.46, 26.10]
+   4     28.41 [27.15, 29.80]    19.49 [17.79, 21.57]    19.50 [15.62, 23.61]
+   5     30.93 [29.05, 32.40]    21.02 [17.79, 24.70]    18.67 [15.23, 22.39]
+   6     34.67 [32.06, 36.51]    23.94 [19.12, 29.14]    19.20 [16.13, 22.68]
+   7     39.19 [36.05, 41.48]    28.22 [22.55, 34.05]    21.25 [18.24, 24.77]
+   8     43.95 [40.15, 47.13]    35.00 [28.72, 41.17]    25.02 [21.68, 28.97]
+   9     48.77 [43.83, 53.40]    45.57 [38.63, 52.06]    30.51 [26.51, 35.48]
+  10     53.52 [46.76, 60.02]    58.55 [50.74, 65.68]    37.59 [32.63, 44.35]
+  11     58.62 [49.64, 67.14]    67.47 [57.79, 76.17]    46.01 [39.62, 55.11]
+  12     63.26 [52.41, 73.51]    60.61 [45.88, 77.43]    54.24 [45.36, 66.11]
+  13     62.28 [50.97, 74.03]    31.19 [18.52, 56.17]    54.57 [41.84, 70.77]
+  14     48.22 [39.29, 58.67]     9.82 [ 5.92, 19.63]    29.17 [19.76, 46.68]
+  15      8.52 [ 5.48, 14.01]     3.73 [ 2.74,  6.21]     7.28 [ 5.43, 11.68]
+  16      2.63 [ 2.15,  3.62]     2.23 [ 1.86,  3.14]     3.64 [ 3.06,  5.04]
+
+logit lens, pooled over the 14 densities
+  t     r69 s0  color / node      r70 s1  color / node      r71 s2  color / node   
+   0    0.2501 / 0.0229           0.2326 / 0.0212           0.2446 / 0.0212        
+   1    0.2665 / 0.0524           0.2390 / 0.0212           0.3167 / 0.0220        
+   2    0.2710 / 0.1009           0.2484 / 0.0218           0.3418 / 0.0251        
+   3    0.2689 / 0.1629           0.2633 / 0.0280           0.3582 / 0.0301        
+   4    0.2707 / 0.2356           0.2784 / 0.0755           0.3673 / 0.0692        
+   5    0.2951 / 0.3107           0.3001 / 0.3057           0.3742 / 0.2706        
+   6    0.3603 / 0.4285           0.3504 / 0.5079           0.3847 / 0.5831        
+   7    0.4843 / 0.5264           0.4632 / 0.6003           0.4062 / 0.7314        
+   8    0.6290 / 0.6009           0.6300 / 0.6587           0.4314 / 0.7731        
+   9    0.7560 / 0.6725           0.8068 / 0.7082           0.4511 / 0.7878        
+  10    0.8714 / 0.7272           0.9399 / 0.7459           0.5314 / 0.7919        
+  11    0.9544 / 0.7568           0.9927 / 0.7689           0.7069 / 0.7922        
+  12    0.9916 / 0.7718           0.9994 / 0.7812           0.8921 / 0.7944        
+  13    0.9994 / 0.7785           0.9999 / 0.7852           0.9871 / 0.7921        
+  14    1.0000 / 0.7834           0.9999 / 0.7862           0.9996 / 0.7880        
+  15    1.0000 / 0.7871           0.9999 / 0.7859           1.0000 / 0.7860        
+  16    1.0000 / 0.7898           0.9999 / 0.7875           1.0000 / 0.7841        
+  populations: colour positions [102255], node positions [102255] per run
+
+================ PREDICTIONS ================
+S1  Spearman(delta_t, t) over t = 1..15, bar <= -0.90
+      r69 s0  rho_S = +0.5821  > bar
+      r70 s1  rho_S = +0.5107  > bar
+      r71 s2  rho_S = +0.1679  > bar
+    S1 MISS  (M5 scores the seeds separately, so S1 hits only if all three do)
+S2  delta_15 >= 0.01
+      r69 s0  delta_15 = 0.57452  = 57x the bar
+      r70 s1  delta_15 = 0.30757  = 31x the bar
+      r71 s2  delta_15 = 0.29124  = 29x the bar
+    S2 HIT
+S3  t* <= 12 on all three seeds (t* = smallest t with lens accuracy >= 95% of t=16)
+      r69 s0  t*(colour, the registered arm) = 11   t*(node) = 11   acc_color(16) = 1.0000
+      r70 s1  t*(colour, the registered arm) = 11   t*(node) = 11   acc_color(16) = 0.9999
+      r71 s2  t*(colour, the registered arm) = 13   t*(node) = 8   acc_color(16) = 1.0000
+    S3 MISS
+S4  max_i delta_t / min_j delta_t <= 2.0 at EVERY t
+      t= 0  ratio 2.0600  <-- over
+      t= 1  ratio 1.0791
+      t= 2  ratio 1.0880
+      t= 3  ratio 1.2349
+      t= 4  ratio 1.2412
+      t= 5  ratio 1.2746
+      t= 6  ratio 1.2206
+      t= 7  ratio 1.1366
+      t= 8  ratio 1.0491
+      t= 9  ratio 1.1303
+      t=10  ratio 1.1842
+      t=11  ratio 1.2367
+      t=12  ratio 1.3769
+      t=13  ratio 1.3836
+      t=14  ratio 1.4031
+      t=15  ratio 1.9726
+    worst 2.0600 at t=0; 1 of 16 iterations exceed 2.0 -> S4 MISS
+S5  effective rank at t=16 below its value at t=1
+      r69 s0  t=1 29.07 -> t=16 2.63   (11.06x collapse)
+      r70 s1  t=1 29.32 -> t=16 2.23   (13.12x collapse)
+      r71 s2  t=1 32.41 -> t=16 3.64   (8.90x collapse)
+    S5 HIT
+
+score: S1 MISS  S2 HIT  S3 MISS  S4 MISS  S5 HIT
+
+================ READING ================
+Written from the numbers above, after they were printed. Three of the five
+registered predictions MISSED and all three are reported as misses.
+
+1. THE ITERATED MAP IS NOT A CONTRACTION AND HAS NO FIXED POINT. S1 asked for
+   Spearman(delta_t, t) <= -0.90 and measured +0.5821 / +0.5107 / +0.1679 --
+   positive on all three seeds, the opposite SIGN, not a near miss. delta_t is
+   U-SHAPED: it falls from 0.41448 / 0.27571 / 0.20120 at t=0 to a minimum of
+   0.11308 (t=6) / 0.11635 (t=7) / 0.11902 (t=9), then rises monotonically to
+   0.57452 / 0.30757 / 0.29124 at t=15. The LAST application is the largest or
+   second largest of the sixteen on every seed.
+
+2. SO S2 HIT BY 29x TO 57x, AND THE HIT MEANS MORE THAN REGISTERED. S2 only
+   asked that delta_15 >= 0.01, i.e. that the map had not already converged.
+   It has not converged in a much stronger sense: there is no settling phase at
+   all to converge FROM. Iterating this operator past t=16 is not defined by
+   anything measured here, and nothing in these numbers supports treating h_16
+   as an approximate fixed point.
+
+3. THE REPRESENTATION EXPANDS BEFORE IT COLLAPSES, AND THE COLLAPSE IS THE
+   ANSWER. Effective rank (participation ratio of the centred covariance, out
+   of 320) goes 46.01 / 42.41 / 40.29 at t=0 -> ~29-32 at t=1 -> a PEAK of
+   63.26 (t=12) / 67.47 (t=11) / 54.57 (t=13) -> 2.63 / 2.23 / 3.64 at t=16.
+   S5 compared t=16 against t=1 and HIT at 11.06x / 13.12x / 8.90x, but the
+   monotone-contraction picture it was registered under is wrong: the rank
+   roughly DOUBLES first. The collapse occupies the last two or three
+   iterations and coincides exactly with the largest steps (t=14, t=15).
+
+4. THE ANSWER APPEARS LATE, NOT EARLY, AND S3 MISSED ON ONE SEED. t* (smallest
+   t whose lens accuracy on forced colour emissions reaches 95% of its t=16
+   value) is 11 / 11 / 13 against a registered bar of 12. Colour accuracy is
+   0.25 / 0.23 / 0.24 at t=0 -- chance for q=4 -- and only clears 0.5 at t=8 /
+   t=8 / t=10. There is no early-exit iteration here: on seed 2 the last three
+   applications carry 0.8921 -> 1.0000.
+
+5. THE SEEDS AGREE ON THE MAP, AND S4 MISSED ON THE ONE ITERATION THAT IS NOT
+   THE MAP. The registered bar was 2.0 at EVERY t; the measured ratio exceeds
+   it at exactly one of sixteen iterations, t=0, at 2.0600. t=0 is the step
+   applied to h_0 = token_embed + pos_embed, which is not in the operator's own
+   range -- every other t is the operator applied to a state the operator
+   produced, and there the spread is 1.05x to 1.40x, with t=15 at 1.9726 the
+   only other value above 1.5. Reported as a MISS as registered; the bar was
+   not moved and no t was excluded after the fact.
+
+6. THE TWO DD ARMS SEPARATE INSIDE THE ITERATION. At t=16 the colour arm reads
+   1.0000 / 0.9999 / 1.0000 and the node arm 0.7898 / 0.7875 / 0.7841, and the
+   node arm has been flat at ~0.78-0.79 since t=11 while the colour arm was
+   still climbing. So the iterations the model spends after t=11 buy the RULE
+   arm and buy the stopping arm nothing. This is 129's two-arm result visible
+   in the trajectory rather than in the output, and it is the first evidence in
+   this project that the two arms are carried by different parts of the
+   computation rather than only by different statistics of it.
+
+7. THE UPDATES DRIFT, THEY DO NOT OSCILLATE. cos(h_{t+1}-h_t, h_t-h_{t-1}) sits
+   at 0.80-0.93 from t=4 to t=13 on all three seeds; the lowest value anywhere
+   is 0.34388 at t=1 on seed 0. A state that is pushed the same direction 16
+   times with a step that grows at the end is a trajectory, not a relaxation.
+
+WHAT THIS DOES NOT SHOW. These are TEACHER-FORCED forward passes: the lens
+accuracies are not rollout quantities and may not be compared with h_rule
+(2.470478e-05, finding 133) or with u (0.2360, finding 129), which are measured
+on free-running generation. No spectral quantity of the operator was computed
+-- no Jacobian, no eigenvalues -- and nothing here licenses a linearised
+statement about F. The effective rank is a participation ratio of a covariance
+over tokens, not a rank of the operator. Only d320 was measured: hshunt was
+offered d192 and d448 and did not choose them, so nothing here is a statement
+about width.
